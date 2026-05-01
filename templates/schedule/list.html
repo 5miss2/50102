@@ -7,68 +7,205 @@
     <h4><i class="bi bi-calendar3"></i> 号源配置</h4>
 </div>
 
-<div class="card mb-4">
-    <div class="card-header">
-        <i class="bi bi-plus-lg"></i> 新增号源配置
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="icon"><i class="bi bi-calendar-event"></i></div>
+            <div class="number">{{ stats.future_count }}</div>
+            <div class="label text-white-50">未来号源</div>
+        </div>
     </div>
-    <div class="card-body">
-        <form method="POST" action="{{ url_for('schedule.add') }}">
-            <div class="row">
-                <div class="col-md-3 mb-3">
-                    <label class="form-label required">体检套餐</label>
-                    <select class="form-select" name="package_id" required>
-                        <option value="">请选择套餐</option>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="number">{{ stats.available_slots }}</div>
+            <div class="label text-white-50">剩余号源</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="icon"><i class="bi bi-person-check"></i></div>
+            <div class="number">{{ stats.booked_slots }}</div>
+            <div class="label text-white-50">已预约</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-danger text-white">
+            <div class="icon"><i class="bi bi-x-circle"></i></div>
+            <div class="number">{{ stats.full_count }}</div>
+            <div class="label text-white-50">已满号源</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-funnel"></i> 筛选与操作</span>
+                <div class="d-flex gap-2">
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('schedule.list', history='false', package_id=selected_package_id) }}" 
+                           class="btn btn-sm {% if not show_history %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            未来号源
+                        </a>
+                        <a href="{{ url_for('schedule.list', history='true', package_id=selected_package_id) }}" 
+                           class="btn btn-sm {% if show_history %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            历史号源
+                        </a>
+                    </div>
+                    <select class="form-select form-select-sm" style="width: auto;" onchange="filterByPackage(this.value)">
+                        <option value="">全部套餐</option>
                         {% for pkg in packages %}
-                        <option value="{{ pkg.id }}">{{ pkg.name }}</option>
+                        <option value="{{ pkg.id }}" {% if selected_package_id == pkg.id %}selected{% endif %}>{{ pkg.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-2 mb-3">
-                    <label class="form-label required">开始日期</label>
-                    <input type="date" class="form-control" name="start_date" required>
+            </div>
+            <div class="card-body">
+                <form id="batchForm" method="POST" action="{{ url_for('schedule.batch_edit') }}">
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                            <label class="form-check-label" for="selectAll">全选</label>
+                        </div>
+                        <select class="form-select form-select-sm" name="action" style="width: auto;">
+                            <option value="">批量操作</option>
+                            <option value="activate">启用</option>
+                            <option value="deactivate">停用</option>
+                            <option value="update_slots">更新号源数量</option>
+                        </select>
+                        <div id="newSlotsInput" style="display: none;">
+                            <input type="number" class="form-control form-control-sm" name="new_slots" placeholder="新号源数" min="1" style="width: 120px;">
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-outline-primary" onclick="return confirm('确定执行批量操作吗？')">
+                            执行
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header" data-bs-toggle="collapse" href="#addFormCollapse" role="button" aria-expanded="true">
+        <i class="bi bi-plus-lg"></i> 新增号源配置
+        <i class="bi bi-chevron-down float-end"></i>
+    </div>
+    <div class="collapse show" id="addFormCollapse">
+        <div class="card-body">
+            <form id="addScheduleForm" method="POST" action="{{ url_for('schedule.add') }}">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label required">体检套餐</label>
+                        <select class="form-select" name="package_id" id="package_id" required>
+                            <option value="">请选择套餐</option>
+                            {% for pkg in packages %}
+                            <option value="{{ pkg.id }}">{{ pkg.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label required">开始日期</label>
+                        <input type="date" class="form-control" name="start_date" id="start_date" required min="{{ today }}">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label required">结束日期</label>
+                        <input type="date" class="form-control" name="end_date" id="end_date" required min="{{ today }}">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label required">号源数量</label>
+                        <input type="number" class="form-control" name="total_slots" id="total_slots" value="10" min="1" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">日期选择</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="skip_weekend" id="skip_weekend">
+                            <label class="form-check-label" for="skip_weekend">跳过周末</label>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-2 mb-3">
-                    <label class="form-label required">结束日期</label>
-                    <input type="date" class="form-control" name="end_date" required>
+                
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label">选择星期（不选则全部）</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for day_num, day_name in weekdays.items() %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="weekdays" value="{{ day_num }}" id="weekday{{ day_num }}">
+                                <label class="form-check-label" for="weekday{{ day_num }}">{{ day_name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-2 mb-3">
-                    <label class="form-label required">号源数量</label>
-                    <input type="number" class="form-control" name="total_slots" value="10" min="1" required>
+                
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label required">时间段</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for slot in time_slots %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="time_slots" value="{{ slot }}" id="slot{{ loop.index }}" 
+                                       {% if slot in ['08:00-09:00', '09:00-10:00', '10:00-11:00'] %}checked{% endif %}>
+                                <label class="form-check-label" for="slot{{ loop.index }}">{{ slot }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-3 mb-3">
-                    <label class="form-label required">时间段</label>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="time_slots" value="08:00-09:00" id="slot1" checked>
-                        <label class="form-check-label" for="slot1">08:00-09:00</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="time_slots" value="09:00-10:00" id="slot2" checked>
-                        <label class="form-check-label" for="slot2">09:00-10:00</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="time_slots" value="10:00-11:00" id="slot3" checked>
-                        <label class="form-check-label" for="slot3">10:00-11:00</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="time_slots" value="14:00-15:00" id="slot4">
-                        <label class="form-check-label" for="slot4">14:00-15:00</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="time_slots" value="15:00-16:00" id="slot5">
-                        <label class="form-check-label" for="slot5">15:00-16:00</label>
-                    </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary" id="previewBtn">
+                        <i class="bi bi-eye"></i> 预览号源
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg"></i> 配置号源
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-eye"></i> 号源预览</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewStats" class="mb-3"></div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-sm" id="previewTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>日期</th>
+                                <th>星期</th>
+                                <th>时间段</th>
+                                <th>状态</th>
+                                <th>总号源</th>
+                                <th>已预约</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewTableBody"></tbody>
+                    </table>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-plus-lg"></i> 配置号源
-            </button>
-        </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="submitForm()">确认配置</button>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="card">
     <div class="card-header">
         <i class="bi bi-list"></i> 号源列表
+        <span class="badge bg-secondary ms-2">{{ schedules|length }} 条记录</span>
     </div>
     <div class="card-body">
         {% if schedules %}
@@ -76,8 +213,10 @@
             <table class="table table-hover">
                 <thead>
                 <tr>
+                    <th style="width: 50px;">选择</th>
                     <th>套餐名称</th>
                     <th>日期</th>
+                    <th>星期</th>
                     <th>时间段</th>
                     <th>总号源</th>
                     <th>已预约</th>
@@ -89,8 +228,12 @@
                 <tbody>
                 {% for s in schedules %}
                 <tr>
+                    <td>
+                        <input class="form-check-input schedule-checkbox" type="checkbox" name="schedule_ids" value="{{ s.id }}" form="batchForm">
+                    </td>
                     <td>{{ s.package.name }}</td>
                     <td>{{ s.date }}</td>
+                    <td>{{ weekdays[s.date.weekday()] }}</td>
                     <td>{{ s.time_slot }}</td>
                     <td>{{ s.total_slots }}</td>
                     <td>{{ s.booked_slots }}</td>
@@ -112,7 +255,7 @@
                     </td>
                     <td>
                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ s.id }}">编辑</button>
-                        {% if s.is_active %}
+                        {% if s.is_active and s.booked_slots == 0 %}
                         <a href="{{ url_for('schedule.delete', schedule_id=s.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要停用该号源吗？')">停用</a>
                         {% endif %}
                     </td>
@@ -133,7 +276,7 @@
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">日期：</label>
-                                        <p class="form-control-plaintext">{{ s.date }}</p>
+                                        <p class="form-control-plaintext">{{ s.date }} ({{ weekdays[s.date.weekday()] }})</p>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">时间段：</label>
@@ -166,4 +309,140 @@
         {% endif %}
     </div>
 </div>
+
+{% if stats.package_stats %}
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="bi bi-bar-chart"></i> 号源统计（按套餐）
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>套餐名称</th>
+                        <th>号源数量</th>
+                        <th>总号源</th>
+                        <th>已预约</th>
+                        <th>剩余</th>
+                        <th>预约率</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pkg_name, data in stats.package_stats.items() %}
+                    <tr>
+                        <td>{{ pkg_name }}</td>
+                        <td>{{ data.active }}</td>
+                        <td>{{ data.total }}</td>
+                        <td>{{ data.booked }}</td>
+                        <td><span class="text-success">{{ data.available }}</span></td>
+                        <td>
+                            {% if data.total > 0 %}
+                            <div class="progress" style="height: 20px;">
+                                {% set rate = (data.booked / data.total * 100)|round %}
+                                <div class="progress-bar {% if rate > 80 %}bg-danger{% elif rate > 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     role="progressbar" style="width: {{ rate }}%;">{{ rate }}%</div>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">0%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const today = '{{ today }}';
+    document.getElementById('start_date').value = today;
+    document.getElementById('end_date').value = today;
+    
+    document.getElementById('start_date').addEventListener('change', function() {
+        document.getElementById('end_date').min = this.value;
+    });
+    
+    document.querySelector('select[name="action"]').addEventListener('change', function() {
+        document.getElementById('newSlotsInput').style.display = this.value === 'update_slots' ? 'inline-block' : 'none';
+    });
+});
+
+function filterByPackage(packageId) {
+    const url = new URL(window.location.href);
+    if (packageId) {
+        url.searchParams.set('package_id', packageId);
+    } else {
+        url.searchParams.delete('package_id');
+    }
+    window.location.href = url.toString();
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.schedule-checkbox');
+    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+}
+
+document.getElementById('previewBtn').addEventListener('click', function() {
+    const form = document.getElementById('addScheduleForm');
+    const formData = new FormData(form);
+    
+    fetch('{{ url_for("schedule.preview") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showPreview(data);
+        } else {
+            alert(data.error);
+        }
+    })
+    .catch(error => {
+        alert('预览失败：' + error);
+    });
+});
+
+function showPreview(data) {
+    const statsHtml = `
+        <div class="alert alert-info">
+            <strong>预览结果：</strong>
+            共 ${data.total_count} 个号源，
+            其中 <span class="text-success">新增 ${data.new_count} 个</span>，
+            <span class="text-warning">已存在 ${data.existing_count} 个</span>
+        </div>
+    `;
+    document.getElementById('previewStats').innerHTML = statsHtml;
+    
+    let tableBodyHtml = '';
+    data.preview_data.forEach(item => {
+        const statusClass = item.status === 'new' ? 'text-success' : 'text-warning';
+        const statusText = item.status === 'new' ? '新增' : '已存在';
+        tableBodyHtml += `
+            <tr>
+                <td>${item.date}</td>
+                <td>${item.weekday}</td>
+                <td>${item.time_slot}</td>
+                <td><span class="${statusClass}">${statusText}</span></td>
+                <td>${item.total_slots}</td>
+                <td>${item.booked_slots}</td>
+            </tr>
+        `;
+    });
+    document.getElementById('previewTableBody').innerHTML = tableBodyHtml;
+    
+    new bootstrap.Modal(document.getElementById('previewModal')).show();
+}
+
+function submitForm() {
+    document.getElementById('addScheduleForm').submit();
+}
+</script>
+{% endblock %}
 {% endblock %}
