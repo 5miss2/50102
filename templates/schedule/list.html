@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}号源配置 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-calendar3"></i> 号源配置</h4>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-plus-lg"></i> 新增号源配置
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('schedule.add') }}">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label required">体检套餐</label>
+                    <select class="form-select" name="package_id" required>
+                        <option value="">请选择套餐</option>
+                        {% for pkg in packages %}
+                        <option value="{{ pkg.id }}">{{ pkg.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label required">开始日期</label>
+                    <input type="date" class="form-control" name="start_date" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label required">结束日期</label>
+                    <input type="date" class="form-control" name="end_date" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label required">号源数量</label>
+                    <input type="number" class="form-control" name="total_slots" value="10" min="1" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label required">时间段</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="time_slots" value="08:00-09:00" id="slot1" checked>
+                        <label class="form-check-label" for="slot1">08:00-09:00</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="time_slots" value="09:00-10:00" id="slot2" checked>
+                        <label class="form-check-label" for="slot2">09:00-10:00</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="time_slots" value="10:00-11:00" id="slot3" checked>
+                        <label class="form-check-label" for="slot3">10:00-11:00</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="time_slots" value="14:00-15:00" id="slot4">
+                        <label class="form-check-label" for="slot4">14:00-15:00</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="time_slots" value="15:00-16:00" id="slot5">
+                        <label class="form-check-label" for="slot5">15:00-16:00</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> 配置号源
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-list"></i> 号源列表
+    </div>
+    <div class="card-body">
+        {% if schedules %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>套餐名称</th>
+                    <th>日期</th>
+                    <th>时间段</th>
+                    <th>总号源</th>
+                    <th>已预约</th>
+                    <th>剩余</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for s in schedules %}
+                <tr>
+                    <td>{{ s.package.name }}</td>
+                    <td>{{ s.date }}</td>
+                    <td>{{ s.time_slot }}</td>
+                    <td>{{ s.total_slots }}</td>
+                    <td>{{ s.booked_slots }}</td>
+                    <td>
+                        {% if s.available_slots() > 0 %}
+                        <span class="text-success">{{ s.available_slots() }}</span>
+                        {% else %}
+                        <span class="text-danger">{{ s.available_slots() }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.is_active and s.available_slots() > 0 %}
+                        <span class="status-badge status-confirmed">可预约</span>
+                        {% elif s.is_active and s.available_slots() == 0 %}
+                        <span class="status-badge status-pending">已满</span>
+                        {% else %}
+                        <span class="status-badge status-cancelled">停用</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ s.id }}">编辑</button>
+                        {% if s.is_active %}
+                        <a href="{{ url_for('schedule.delete', schedule_id=s.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要停用该号源吗？')">停用</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                
+                <div class="modal fade" id="editModal{{ s.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑号源</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('schedule.edit', schedule_id=s.id) }}">
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">套餐：</label>
+                                        <p class="form-control-plaintext">{{ s.package.name }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">日期：</label>
+                                        <p class="form-control-plaintext">{{ s.date }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">时间段：</label>
+                                        <p class="form-control-plaintext">{{ s.time_slot }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">总号源数量</label>
+                                        <input type="number" class="form-control" name="total_slots" value="{{ s.total_slots }}" min="{{ s.booked_slots }}">
+                                        <small class="text-muted">不能小于已预约数量：{{ s.booked_slots }}</small>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="is_active" id="is_active{{ s.id }}" {% if s.is_active %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_active{{ s.id }}">启用号源</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                    <button type="submit" class="btn btn-primary">保存</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-4">暂无号源配置</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

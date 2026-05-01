@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}预约详情 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('appointment.list') }}">我的预约</a></li>
+            <li class="breadcrumb-item active">预约详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt"></i> 预约详情</span>
+        <span class="status-badge status-{{ appointment.status }}">
+            {% if appointment.status == 'pending' %}待体检
+            {% elif appointment.status == 'checked_in' %}已报到
+            {% elif appointment.status == 'cancelled' %}已取消
+            {% elif appointment.status == 'completed' %}已完成
+            {% endif %}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3">预约信息</h6>
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 30%;">预约号：</td>
+                        <td><strong>{{ appointment.appointment_no }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>套餐名称：</td>
+                        <td>{{ appointment.schedule.package.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>预约日期：</td>
+                        <td>{{ appointment.schedule.date }}</td>
+                    </tr>
+                    <tr>
+                        <td>预约时段：</td>
+                        <td>{{ appointment.schedule.time_slot }}</td>
+                    </tr>
+                    <tr>
+                        <td>套餐价格：</td>
+                        <td>¥{{ appointment.schedule.package.price }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3">预约人信息</h6>
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 30%;">姓名：</td>
+                        <td>{{ appointment.patient_name }}</td>
+                    </tr>
+                    <tr>
+                        <td>手机号：</td>
+                        <td>{{ appointment.patient_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别：</td>
+                        <td>{{ appointment.patient_gender or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>年龄：</td>
+                        <td>{{ appointment.patient_age or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>身份证号：</td>
+                        <td>{{ appointment.patient_id_card or '未填写' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        {% if appointment.checkin_time %}
+        <hr>
+        <h6 class="text-muted mb-3">报到信息</h6>
+        <div class="row">
+            <div class="col-md-4">
+                <p class="mb-1"><strong>报到时间：</strong>{{ appointment.checkin_time.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            <div class="col-md-4">
+                <p class="mb-1"><strong>分检状态：</strong>
+                    {% if appointment.triage_status == 'pending' %}待分检
+                    {% elif appointment.triage_status == 'completed' %}已完成
+                    {% else %}{{ appointment.triage_status }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if appointment.triage_notes %}
+        <hr>
+        <h6 class="text-muted mb-3">分检备注</h6>
+        <p>{{ appointment.triage_notes }}</p>
+        {% endif %}
+        
+        {% if appointment.notes %}
+        <hr>
+        <h6 class="text-muted mb-3">预约备注</h6>
+        <p>{{ appointment.notes }}</p>
+        {% endif %}
+        
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <p class="text-muted small mb-0">预约时间：{{ appointment.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p class="text-muted small mb-0">最后更新：{{ appointment.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <a href="{{ url_for('appointment.list') }}" class="btn btn-secondary">返回列表</a>
+        {% if appointment.status == 'pending' %}
+        <a href="{{ url_for('appointment.cancel', appointment_id=appointment.id) }}" class="btn btn-danger float-end" onclick="return confirm('确定要取消预约吗？')">取消预约</a>
+        {% endif %}
+        {% if appointment.report %}
+        <a href="{{ url_for('report.detail', report_id=appointment.report.id) }}" class="btn btn-info float-end me-2">查看报告</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

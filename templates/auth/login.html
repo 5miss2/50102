@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 医院体检预约系统{% endblock %}
+
+{% block login_content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="bi bi-heart-pulse" style="font-size: 3rem; margin-bottom: 10px;"></i>
+            <h3>医院体检预约系统</h3>
+            <p class="mb-0">请登录您的账户</p>
+        </div>
+        <div class="login-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label required">用户名</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" name="username" required placeholder="请输入用户名">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label required">密码</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" name="password" required placeholder="请输入密码">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right"></i> 登录
+                </button>
+            </form>
+            <hr class="my-4">
+            <p class="text-center mb-0">
+                还没有账户？
+                <a href="{{ url_for('auth.register') }}" class="text-primary">立即注册</a>
+            </p>
+            <div class="mt-4 p-3 bg-light rounded">
+                <p class="mb-2"><strong>测试账户：</strong></p>
+                <p class="mb-1"><small>管理员：admin / admin123</small></p>
+                <p class="mb-1"><small>护士：nurse / nurse123</small></p>
+                <p class="mb-0"><small>患者：patient / patient123</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

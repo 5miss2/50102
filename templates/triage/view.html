@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}分检记录 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('triage.index') }}">护士分检</a></li>
+            <li class="breadcrumb-item active">分检记录</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-heart"></i> 分检记录
+            </div>
+            <div class="card-body">
+                {% if triage %}
+                <div class="mb-4">
+                    <div class="triage-item">
+                        <span class="text-muted">身高：</span>
+                        <span>{{ triage.height if triage.height else '-' }} cm</span>
+                    </div>
+                    <div class="triage-item">
+                        <span class="text-muted">体重：</span>
+                        <span>{{ triage.weight if triage.weight else '-' }} kg</span>
+                    </div>
+                    {% if triage.height and triage.weight %}
+                    <div class="triage-item">
+                        <span class="text-muted">BMI：</span>
+                        <span>
+                            {% set bmi = triage.weight / ((triage.height / 100) ** 2) %}
+                            {{ '%.1f'|format(bmi) }}
+                            {% if bmi < 18.5 %}
+                                <span class="text-warning">(偏瘦)</span>
+                            {% elif bmi < 24 %}
+                                <span class="text-success">(正常)</span>
+                            {% elif bmi < 28 %}
+                                <span class="text-warning">(偏胖)</span>
+                            {% else %}
+                                <span class="text-danger">(肥胖)</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endif %}
+                    <div class="triage-item">
+                        <span class="text-muted">血压：</span>
+                        <span>{{ triage.blood_pressure if triage.blood_pressure else '-' }} mmHg</span>
+                    </div>
+                    <div class="triage-item">
+                        <span class="text-muted">心率：</span>
+                        <span>{{ triage.heart_rate if triage.heart_rate else '-' }} 次/分钟</span>
+                    </div>
+                    <div class="triage-item">
+                        <span class="text-muted">体温：</span>
+                        <span>{{ triage.temperature if triage.temperature else '-' }} ℃</span>
+                    </div>
+                </div>
+                
+                {% if triage.notes %}
+                <hr>
+                <h6 class="text-muted mb-2">分检备注：</h6>
+                <p>{{ triage.notes }}</p>
+                {% endif %}
+                
+                <hr>
+                <p class="text-muted small mb-0">
+                    分检时间：{{ triage.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                    {% if triage.nurse %}
+                    <br>护士：{{ triage.nurse.real_name }}
+                    {% endif %}
+                </p>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无分检记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person"></i> 患者信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 35%;">姓名：</td>
+                        <td><strong>{{ appointment.patient_name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>手机号：</td>
+                        <td>{{ appointment.patient_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别：</td>
+                        <td>{{ appointment.patient_gender or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>年龄：</td>
+                        <td>{{ appointment.patient_age or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>套餐名称：</td>
+                        <td>{{ appointment.schedule.package.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>预约号：</td>
+                        <td>{{ appointment.appointment_no }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('triage.index') }}" class="btn btn-secondary">返回</a>
+                <a href="{{ url_for('triage.record', appointment_id=appointment.id) }}" class="btn btn-primary float-end">修改记录</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

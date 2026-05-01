@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-house"></i> 欢迎回来，{{ current_user.real_name }}</h4>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="number">{{ appointments|length }}</div>
+            <div class="label text-white-50">预约次数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="icon"><i class="bi bi-file-earmark-medical"></i></div>
+            <div class="number">{{ reports|length }}</div>
+            <div class="label text-white-50">报告数量</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="icon"><i class="bi bi-clock"></i></div>
+            <div class="number">{{ appointments|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+            <div class="label text-white-50">待体检</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="icon"><i class="bi bi-envelope"></i></div>
+            <div class="number">{{ reports|selectattr('is_read', 'equalto', false)|list|length }}</div>
+            <div class="label text-white-50">未读报告</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-check"></i> 我的预约</span>
+                <a href="{{ url_for('appointment.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>预约号</th>
+                                <th>套餐名称</th>
+                                <th>日期</th>
+                                <th>时间段</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_no }}</td>
+                                <td>{{ appt.schedule.package.name }}</td>
+                                <td>{{ appt.schedule.date }}</td>
+                                <td>{{ appt.schedule.time_slot }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ appt.status }}">
+                                        {% if appt.status == 'pending' %}待体检
+                                        {% elif appt.status == 'checked_in' %}已报到
+                                        {% elif appt.status == 'cancelled' %}已取消
+                                        {% elif appt.status == 'completed' %}已完成
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('appointment.detail', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info">详情</a>
+                                    {% if appt.status == 'pending' %}
+                                    <a href="{{ url_for('appointment.cancel', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要取消预约吗？')">取消</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无预约记录</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-medical"></i> 最近报告</span>
+                <a href="{{ url_for('report.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if reports %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>报告编号</th>
+                                <th>套餐名称</th>
+                                <th>日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr>
+                                <td>{{ report.report_no }}</td>
+                                <td>{{ report.appointment.schedule.package.name }}</td>
+                                <td>{{ report.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="status-badge status-completed">已出报告</span>
+                                    {% if not report.is_read %}
+                                    <span class="badge bg-danger ms-1">新</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('report.detail', report_id=report.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无报告记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-box-seam"></i> 热门套餐
+            </div>
+            <div class="card-body">
+                {% if packages %}
+                    {% for pkg in packages[:3] %}
+                    <div class="border rounded p-3 mb-3">
+                        <h6 class="mb-2">{{ pkg.name }}</h6>
+                        <p class="text-muted small mb-2">{{ pkg.description|truncate(50) }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price-tag">¥{{ pkg.price }}</span>
+                            <a href="{{ url_for('package.detail', package_id=pkg.id) }}" class="btn btn-sm btn-primary">立即预约</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-center text-muted py-4">暂无套餐</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 温馨提示
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>体检前一天晚上10点后禁食</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>体检当天早上请空腹</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>携带身份证原件</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>女性避开生理期</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>穿着宽松舒适的衣服</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

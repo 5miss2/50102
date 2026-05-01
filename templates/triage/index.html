@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}护士分检 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-clipboard-heart"></i> 护士分检</h4>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-clock"></i> 待分检列表
+            </div>
+            <div class="card-body">
+                {% if pending %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>排队号</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>套餐</th>
+                            <th>报到时间</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for appt in pending %}
+                        <tr>
+                            <td><span class="badge bg-primary">#{{ appt.checkin.queue_number if appt.checkin else '-' }}</span></td>
+                            <td>{{ appt.patient_name }}</td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>{{ appt.schedule.package.name }}</td>
+                            <td>{{ appt.checkin_time.strftime('%H:%M') if appt.checkin_time else '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('triage.record', appointment_id=appt.id) }}" class="btn btn-sm btn-primary">分检</a>
+                                <a href="{{ url_for('appointment.detail', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info">详情</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无待分检人员</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-check-circle"></i> 已分检列表
+            </div>
+            <div class="card-body">
+                {% if triaged %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>套餐</th>
+                            <th>分检时间</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for appt in triaged %}
+                        <tr>
+                            <td>{{ appt.patient_name }}</td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>{{ appt.schedule.package.name }}</td>
+                            <td>{{ appt.triage_time.strftime('%H:%M') if appt.triage_time else '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('triage.view', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info">查看</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无已分检记录</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 分检说明
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>测量并记录身高（cm）</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>测量并记录体重（kg）</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>测量并记录血压（如：120/80）</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>测量并记录心率（次/分钟）</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>测量并记录体温（℃）</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>如有异常，请在备注中说明</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

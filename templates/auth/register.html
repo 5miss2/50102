@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 医院体检预约系统{% endblock %}
+
+{% block login_content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="bi bi-person-plus" style="font-size: 3rem; margin-bottom: 10px;"></i>
+            <h3>用户注册</h3>
+            <p class="mb-0">创建您的账户</p>
+        </div>
+        <div class="login-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">用户名</label>
+                        <input type="text" class="form-control" name="username" required placeholder="用于登录">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">真实姓名</label>
+                        <input type="text" class="form-control" name="real_name" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">密码</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">确认密码</label>
+                        <input type="password" class="form-control" name="confirm_password" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">手机号</label>
+                        <input type="tel" class="form-control" name="phone" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="gender">
+                            <option value="">请选择</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">身份证号</label>
+                    <input type="text" class="form-control" name="id_card" placeholder="选填">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-person-check"></i> 注册
+                </button>
+            </form>
+            <hr class="my-4">
+            <p class="text-center mb-0">
+                已有账户？
+                <a href="{{ url_for('auth.login') }}" class="text-primary">立即登录</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
