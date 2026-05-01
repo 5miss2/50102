@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}预约体检 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('package.list') }}">体检套餐</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('package.detail', package_id=package.id) }}">{{ package.name }}</a></li>
+            <li class="breadcrumb-item active">确认预约</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="form-section">
+            <h5 class="mb-4"><i class="bi bi-person-check"></i> 预约人信息</h5>
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">姓名</label>
+                        <input type="text" class="form-control" name="patient_name" value="{{ current_user.real_name or '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">手机号</label>
+                        <input type="tel" class="form-control" name="patient_phone" value="{{ current_user.phone or '' }}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="patient_gender">
+                            <option value="">请选择</option>
+                            <option value="male" {% if current_user.gender == 'male' %}selected{% endif %}>男</option>
+                            <option value="female" {% if current_user.gender == 'female' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">年龄</label>
+                        <input type="number" class="form-control" name="patient_age" value="{{ current_user.age or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" class="form-control" name="patient_id_card" value="{{ current_user.id_card or '' }}">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-control" name="notes" rows="2" placeholder="如有特殊需求请备注"></textarea>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="bi bi-info-circle"></i> 温馨提示</h6>
+                    <ul class="mb-0 small">
+                        <li>体检前一天晚上10点后禁食</li>
+                        <li>体检当天早上请空腹</li>
+                        <li>请携带身份证原件</li>
+                        <li>女性请避开生理期</li>
+                    </ul>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg"></i> 确认预约
+                </button>
+                <a href="{{ url_for('package.detail', package_id=package.id) }}" class="btn btn-secondary btn-lg">取消</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-receipt"></i> 预约信息确认
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">{{ package.name }}</h5>
+                <p class="text-muted small mb-4">{{ package.description|truncate(100) }}</p>
+                
+                <div class="mb-3">
+                    <p class="mb-1"><strong>预约日期：</strong>{{ schedule.date }}</p>
+                    <p class="mb-1"><strong>预约时段：</strong>{{ schedule.time_slot }}</p>
+                    <p class="mb-1"><strong>剩余号源：</strong><span class="text-success">{{ schedule.available_slots() }}个</span></p>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">套餐价格：</span>
+                    <span class="price-tag">¥{{ package.price }}</span>
+                </div>
+                {% if package.original_price and package.original_price > package.price %}
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="text-muted">原价：</span>
+                    <span class="original-price">¥{{ package.original_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="text-muted">优惠：</span>
+                    <span class="text-success">¥{{ package.original_price - package.price }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

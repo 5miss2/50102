@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{% if package %}编辑套餐{% else %}新增套餐{% endif %} - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('package.admin_list') }}">套餐管理</a></li>
+            <li class="breadcrumb-item active">{% if package %}编辑套餐{% else %}新增套餐{% endif %}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="form-section">
+    <form method="POST">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label required">套餐名称</label>
+                <input type="text" class="form-control" name="name" value="{{ package.name if package else '' }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label required">分类</label>
+                <select class="form-select" name="category" required>
+                    <option value="">请选择</option>
+                    <option value="基础体检" {% if package and package.category == '基础体检' %}selected{% endif %}>基础体检</option>
+                    <option value="入职体检" {% if package and package.category == '入职体检' %}selected{% endif %}>入职体检</option>
+                    <option value="中年体检" {% if package and package.category == '中年体检' %}selected{% endif %}>中年体检</option>
+                    <option value="老年体检" {% if package and package.category == '老年体检' %}selected{% endif %}>老年体检</option>
+                    <option value="妇科体检" {% if package and package.category == '妇科体检' %}selected{% endif %}>妇科体检</option>
+                    <option value="高端体检" {% if package and package.category == '高端体检' %}selected{% endif %}>高端体检</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label required">价格</label>
+                <input type="number" class="form-control" name="price" step="0.01" value="{{ package.price if package else '' }}" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">原价</label>
+                <input type="number" class="form-control" name="original_price" step="0.01" value="{{ package.original_price if package and package.original_price else '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">适用性别</label>
+                <select class="form-select" name="suitable_gender">
+                    <option value="all" {% if package and package.suitable_gender == 'all' %}selected{% endif %}>男女通用</option>
+                    <option value="male" {% if package and package.suitable_gender == 'male' %}selected{% endif %}>仅限男性</option>
+                    <option value="female" {% if package and package.suitable_gender == 'female' %}selected{% endif %}>仅限女性</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">最小年龄</label>
+                <input type="number" class="form-control" name="min_age" value="{{ package.min_age if package else 0 }}">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">最大年龄</label>
+                <input type="number" class="form-control" name="max_age" value="{{ package.max_age if package else 150 }}">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">套餐描述</label>
+            <textarea class="form-control" name="description" rows="3">{{ package.description if package else '' }}</textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">包含项目</label>
+            <textarea class="form-control" name="items" rows="5" placeholder="每行一个项目，如：&#10;● 一般检查：身高、体重、血压&#10;● 内科检查&#10;● 外科检查">{{ package.items if package else '' }}</textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">注意事项</label>
+            <textarea class="form-control" name="notes" rows="2">{{ package.notes if package else '' }}</textarea>
+        </div>
+        
+        <div class="mb-4">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if not package or package.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="is_active">启用套餐</label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> 保存
+        </button>
+        <a href="{{ url_for('package.admin_list') }}" class="btn btn-secondary">取消</a>
+    </form>
+</div>
+{% endblock %}

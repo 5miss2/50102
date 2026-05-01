@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{% if report %}编辑报告{% else %}创建报告{% endif %} - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('report.list') }}">报告查询</a></li>
+            <li class="breadcrumb-item active">{% if report %}编辑报告{% else %}创建报告{% endif %}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="form-section">
+    <h5 class="mb-4"><i class="bi bi-file-earmark-medical"></i> {% if report %}编辑体检报告{% else %}创建体检报告{% endif %}</h5>
+    
+    <div class="alert alert-info mb-4">
+        <h6 class="alert-heading"><i class="bi bi-info-circle"></i> 预约信息</h6>
+        <p class="mb-0">
+            患者：{{ appointment.patient_name }} | 
+            手机号：{{ appointment.patient_phone }} | 
+            套餐：{{ appointment.schedule.package.name }} | 
+            日期：{{ appointment.schedule.date }}
+        </p>
+    </div>
+    
+    <form method="POST" id="reportForm">
+        <h6 class="text-muted mb-3"><i class="bi bi-list-check"></i> 检查项目</h6>
+        <div id="itemsContainer">
+            {% if report and report.items.count() > 0 %}
+                {% for item in report.items %}
+                <div class="row item-row mb-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small">项目名称</label>
+                        <input type="text" class="form-control" name="item_name[]" value="{{ item.item_name }}" required>
+                        <input type="hidden" name="item_id[]" value="{{ item.id }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">检查结果</label>
+                        <input type="text" class="form-control" name="item_result[]" value="{{ item.result }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">单位</label>
+                        <input type="text" class="form-control" name="item_unit[]" value="{{ item.unit }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">参考范围</label>
+                        <input type="text" class="form-control" name="item_reference[]" value="{{ item.reference_range }}">
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="item_abnormal[]" value="{{ loop.index0 }}" id="abnormal{{ loop.index0 }}" {% if item.is_abnormal %}checked{% endif %}>
+                            <label class="form-check-label" for="abnormal{{ loop.index0 }}">异常</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-item">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="row item-row mb-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">项目名称</label>
+                    <input type="text" class="form-control" name="item_name[]" required>
+                    <input type="hidden" name="item_id[]" value="">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">检查结果</label>
+                    <input type="text" class="form-control" name="item_result[]">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">单位</label>
+                    <input type="text" class="form-control" name="item_unit[]">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">参考范围</label>
+                    <input type="text" class="form-control" name="item_reference[]">
+                </div>
+                <div class="col-md-1">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="item_abnormal[]" value="0" id="abnormal0">
+                        <label class="form-check-label" for="abnormal0">异常</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" style="visibility: hidden;">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="mb-4">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="addItem">
+                <i class="bi bi-plus-lg"></i> 添加检查项目
+            </button>
+        </div>
+        
+        <hr>
+        
+        <div class="mb-3">
+            <label class="form-label">检查摘要</label>
+            <textarea class="form-control" name="summary" rows="2">{{ report.summary if report else '' }}</textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">诊断结论</label>
+            <textarea class="form-control" name="conclusion" rows="3">{{ report.conclusion if report else '' }}</textarea>
+        </div>
+        
+        <div class="mb-4">
+            <label class="form-label">医生建议</label>
+            <textarea class="form-control" name="suggestions" rows="3">{{ report.suggestions if report else '' }}</textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-save"></i> {% if report %}更新报告{% else %}生成报告{% endif %}
+        </button>
+        <a href="{{ url_for('report.list') }}" class="btn btn-secondary btn-lg">取消</a>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let itemCount = document.querySelectorAll('.item-row').length;
+    
+    document.getElementById('addItem').addEventListener('click', function() {
+        const container = document.getElementById('itemsContainer');
+        const template = container.querySelector('.item-row').cloneNode(true);
+        
+        template.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+        template.querySelectorAll('input[type="hidden"]').forEach(input => input.value = '');
+        template.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+            checkbox.id = 'abnormal' + itemCount;
+            checkbox.value = itemCount;
+            const label = checkbox.nextElementSibling;
+            if (label) label.setAttribute('for', checkbox.id);
+        });
+        
+        const removeBtn = template.querySelector('.remove-item');
+        removeBtn.style.visibility = 'visible';
+        removeBtn.addEventListener('click', function() {
+            template.remove();
+        });
+        
+        container.appendChild(template);
+        itemCount++;
+    });
+    
+    document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) {
+                this.closest('.item-row').remove();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
