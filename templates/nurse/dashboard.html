@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}护士工作台 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-speedometer2"></i> 护士工作台</h4>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="number">{{ today_pending|default(0) }}</div>
+            <div class="label text-white-50">今日待报到</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="icon"><i class="bi bi-person-check"></i></div>
+            <div class="number">{{ today_checked|default(0) }}</div>
+            <div class="label text-white-50">今日已报到</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="icon"><i class="bi bi-clock"></i></div>
+            <div class="number">{{ waiting_triage|default(0) }}</div>
+            <div class="label text-white-50">待分检</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="icon"><i class="bi bi-clipboard-check"></i></div>
+            <div class="number">{{ today_triaged|default(0) }}</div>
+            <div class="label text-white-50">今日分检</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-check"></i> 报到登记</span>
+                <a href="{{ url_for('checkin.index') }}" class="btn btn-sm btn-outline-primary">进入</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">功能说明：</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>支持预约号搜索</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>支持手机号搜索</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>支持身份证号搜索</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>自动生成排队号</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>发送报到提醒短信</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clipboard-heart"></i> 护士分检</span>
+                <a href="{{ url_for('triage.index') }}" class="btn btn-sm btn-outline-primary">进入</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">功能说明：</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>身高体重测量</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>血压测量记录</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>心率测量记录</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>体温测量记录</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>分检备注记录</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 操作指南
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-primary">1. 报到登记</h6>
+                        <p class="text-muted small">患者到达后，通过预约号、手机号或身份证号搜索预约记录，确认无误后点击报到按钮，系统自动生成排队号并发送短信通知。</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-success">2. 护士分检</h6>
+                        <p class="text-muted small">患者报到后，进行身高、体重、血压、心率、体温等基础测量，将测量结果录入系统，完成分检后患者可前往各科室检查。</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-warning">3. 状态流转</h6>
+                        <p class="text-muted small">预约 → 已报到 → 分检中 → 分检完成 → 检查中 → 报告生成 → 已完成。每个状态变更系统都会发送短信通知患者。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

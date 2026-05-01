@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}报到登记 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-person-check"></i> 报到登记</h4>
+    <a href="{{ url_for('checkin.queue') }}" class="btn btn-outline-primary">
+        <i class="bi bi-list-ol"></i> 查看排队
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-search"></i> 搜索预约
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('checkin.search') }}">
+                    <div class="mb-3">
+                        <label class="form-label">搜索方式</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="search_type" id="type1" value="appointment_no" checked>
+                            <label class="btn btn-outline-primary" for="type1">预约号</label>
+                            
+                            <input type="radio" class="btn-check" name="search_type" id="type2" value="phone">
+                            <label class="btn btn-outline-primary" for="type2">手机号</label>
+                            
+                            <input type="radio" class="btn-check" name="search_type" id="type3" value="id_card">
+                            <label class="btn btn-outline-primary" for="type3">身份证号</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">搜索内容</label>
+                        <input type="text" class="form-control" name="search_value" required placeholder="请输入预约号/手机号/身份证号">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 报到流程
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered list-group-flush">
+                    <li class="list-group-item">患者到达体检中心</li>
+                    <li class="list-group-item">通过预约号/手机号/身份证搜索预约</li>
+                    <li class="list-group-item">确认患者信息和预约信息</li>
+                    <li class="list-group-item">点击报到按钮，生成排队号</li>
+                    <li class="list-group-item">引导患者前往候诊区</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-clock"></i> 今日待报到预约
+            </div>
+            <div class="card-body">
+                {% if pending %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>预约号</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>套餐</th>
+                            <th>时间段</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for appt in pending %}
+                        <tr>
+                            <td><strong>{{ appt.appointment_no }}</strong></td>
+                            <td>{{ appt.patient_name }}</td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>{{ appt.schedule.package.name }}</td>
+                            <td>{{ appt.schedule.time_slot }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('checkin.do_checkin', appointment_id=appt.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-primary" onclick="return confirm('确认报到吗？')">报到</button>
+                                </form>
+                                <a href="{{ url_for('appointment.detail', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info">详情</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">今日暂无待报到预约</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-check-circle"></i> 今日已报到
+            </div>
+            <div class="card-body">
+                {% if checked_in %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>排队号</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>报到时间</th>
+                            <th>分检状态</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for c in checked_in %}
+                        <tr>
+                            <td><span class="badge bg-primary" style="font-size: 1.1rem;">#{{ c.queue_number }}</span></td>
+                            <td>{{ c.appointment.patient_name }}</td>
+                            <td>{{ c.appointment.patient_phone }}</td>
+                            <td>{{ c.created_at.strftime('%H:%M') }}</td>
+                            <td>
+                                {% if c.appointment.triage_status == 'pending' %}
+                                <span class="status-badge status-pending">待分检</span>
+                                {% elif c.appointment.triage_status == 'completed' %}
+                                <span class="status-badge status-completed">已分检</span>
+                                {% else %}
+                                <span class="status-badge status-pending">{{ c.appointment.triage_status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无已报到记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

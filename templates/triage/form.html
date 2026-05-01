@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}护士分检 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('triage.index') }}">护士分检</a></li>
+            <li class="breadcrumb-item active">分检记录</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="form-section">
+            <h5 class="mb-4"><i class="bi bi-clipboard-heart"></i> 分检记录</h5>
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">身高 (cm)</label>
+                        <input type="number" class="form-control" name="height" step="0.1" value="{{ triage.height if triage else '' }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">体重 (kg)</label>
+                        <input type="number" class="form-control" name="weight" step="0.1" value="{{ triage.weight if triage else '' }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">血压 (mmHg)</label>
+                        <input type="text" class="form-control" name="blood_pressure" placeholder="如：120/80" value="{{ triage.blood_pressure if triage else '' }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">心率 (次/分钟)</label>
+                        <input type="number" class="form-control" name="heart_rate" value="{{ triage.heart_rate if triage else '' }}">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">体温 (℃)</label>
+                    <input type="number" class="form-control" name="temperature" step="0.1" value="{{ triage.temperature if triage else '' }}">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">分检备注</label>
+                    <textarea class="form-control" name="notes" rows="3" placeholder="如有异常请在此说明">{{ triage.notes if triage else '' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-save"></i> 保存分检记录
+                </button>
+                <a href="{{ url_for('triage.index') }}" class="btn btn-secondary btn-lg">取消</a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person"></i> 患者信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 35%;">姓名：</td>
+                        <td><strong>{{ appointment.patient_name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>手机号：</td>
+                        <td>{{ appointment.patient_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别：</td>
+                        <td>{{ appointment.patient_gender or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>年龄：</td>
+                        <td>{{ appointment.patient_age or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>身份证号：</td>
+                        <td>{{ appointment.patient_id_card or '未填写' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-box-seam"></i> 预约信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 35%;">预约号：</td>
+                        <td><strong>{{ appointment.appointment_no }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>套餐名称：</td>
+                        <td>{{ appointment.schedule.package.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>预约日期：</td>
+                        <td>{{ appointment.schedule.date }}</td>
+                    </tr>
+                    <tr>
+                        <td>预约时段：</td>
+                        <td>{{ appointment.schedule.time_slot }}</td>
+                    </tr>
+                    <tr>
+                        <td>排队号：</td>
+                        <td><span class="badge bg-primary">#{{ appointment.checkin.queue_number if appointment.checkin else '-' }}</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

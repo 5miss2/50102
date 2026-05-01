@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}管理员控制台 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-speedometer2"></i> 管理员控制台</h4>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="icon"><i class="bi bi-box-seam"></i></div>
+            <div class="number">{{ package_count|default(0) }}</div>
+            <div class="label text-white-50">体检套餐</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="number">{{ appointment_count|default(0) }}</div>
+            <div class="label text-white-50">总预约数</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="number">{{ user_count|default(0) }}</div>
+            <div class="label text-white-50">注册用户</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="icon"><i class="bi bi-file-earmark-medical"></i></div>
+            <div class="number">{{ report_count|default(0) }}</div>
+            <div class="label text-white-50">报告数量</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-box-seam"></i> 体检套餐管理</span>
+                <a href="{{ url_for('package.admin_list') }}" class="btn btn-sm btn-outline-primary">管理</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">功能说明：</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>新增/编辑/停用套餐</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>套餐分类管理</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>价格管理（原价/折扣价）</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>适用人群设置</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>套餐项目说明</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar3"></i> 号源配置</span>
+                <a href="{{ url_for('schedule.list') }}" class="btn btn-sm btn-outline-primary">配置</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">功能说明：</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>按日期范围配置号源</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>支持多时间段设置</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>每时段号源数量设置</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>号源启用/停用</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i>实时查看号源状态</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 系统功能概览
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h6 class="text-primary"><i class="bi bi-box-seam me-2"></i>套餐管理</h6>
+                        <p class="text-muted small">创建和管理各类体检套餐，设置价格、适用人群、包含项目等信息。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-success"><i class="bi bi-calendar3 me-2"></i>号源配置</h6>
+                        <p class="text-muted small">配置各套餐的可预约日期和时间段，设置每日号源数量。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-warning"><i class="bi bi-calendar-check me-2"></i>预约管理</h6>
+                        <p class="text-muted small">查看和管理所有预约记录，支持取消预约等操作。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-info"><i class="bi bi-file-earmark-medical me-2"></i>报告管理</h6>
+                        <p class="text-muted small">创建和管理体检报告，记录各项检查结果和医生建议。</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-3">
+                        <h6 class="text-primary"><i class="bi bi-person-check me-2"></i>报到登记</h6>
+                        <p class="text-muted small">患者到达后进行报到登记，生成排队号。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-success"><i class="bi bi-clipboard-heart me-2"></i>护士分检</h6>
+                        <p class="text-muted small">记录身高、体重、血压、心率、体温等基础指标。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-warning"><i class="bi bi-envelope me-2"></i>短信提醒</h6>
+                        <p class="text-muted small">预约确认、报到通知、报告提醒等短信推送。</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-info"><i class="bi bi-person-gear me-2"></i>用户管理</h6>
+                        <p class="text-muted small">管理系统用户，支持管理员、护士、医生、患者等角色。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

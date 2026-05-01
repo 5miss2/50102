@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}报告详情 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('report.list') }}">报告查询</a></li>
+            <li class="breadcrumb-item active">报告详情</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-medical"></i> 体检报告</span>
+        <span class="status-badge status-completed">已出报告</span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3">报告信息</h6>
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 30%;">报告编号：</td>
+                        <td><strong class="text-primary">{{ report.report_no }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>套餐名称：</td>
+                        <td>{{ report.appointment.schedule.package.name }}</td>
+                    </tr>
+                    <tr>
+                        <td>体检日期：</td>
+                        <td>{{ report.appointment.schedule.date }}</td>
+                    </tr>
+                    <tr>
+                        <td>生成时间：</td>
+                        <td>{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    <tr>
+                        <td>审核医生：</td>
+                        <td>{{ report.doctor_name or '未填写' }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted mb-3">受检人信息</h6>
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width: 30%;">姓名：</td>
+                        <td>{{ report.appointment.patient_name }}</td>
+                    </tr>
+                    <tr>
+                        <td>性别：</td>
+                        <td>{{ report.appointment.patient_gender or '未填写' }}</td>
+                    </tr>
+                    <tr>
+                        <td>年龄：</td>
+                        <td>{{ report.appointment.patient_age or '未填写' }} 岁</td>
+                    </tr>
+                    <tr>
+                        <td>手机号：</td>
+                        <td>{{ report.appointment.patient_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td>身份证号：</td>
+                        <td>{{ report.appointment.patient_id_card or '未填写' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        {% if report.items.count() > 0 %}
+        <hr>
+        <h6 class="text-muted mb-3"><i class="bi bi-list-check"></i> 检查项目</h6>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th width="30%">项目名称</th>
+                        <th width="20%">检查结果</th>
+                        <th width="10%">单位</th>
+                        <th width="30%">参考范围</th>
+                        <th width="10%">状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report.items %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td class="{% if item.is_abnormal %}abnormal{% endif %}">{{ item.result }}</td>
+                        <td>{{ item.unit or '-' }}</td>
+                        <td>{{ item.reference_range or '-' }}</td>
+                        <td>
+                            {% if item.is_abnormal %}
+                            <span class="badge bg-danger">异常</span>
+                            {% else %}
+                            <span class="badge bg-success">正常</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        
+        {% if report.summary %}
+        <hr>
+        <h6 class="text-muted mb-3"><i class="bi bi-journal-text"></i> 检查摘要</h6>
+        <p>{{ report.summary }}</p>
+        {% endif %}
+        
+        {% if report.conclusion %}
+        <hr>
+        <h6 class="text-muted mb-3"><i class="bi bi-file-text"></i> 诊断结论</h6>
+        <p>{{ report.conclusion }}</p>
+        {% endif %}
+        
+        {% if report.suggestions %}
+        <hr>
+        <h6 class="text-muted mb-3"><i class="bi bi-lightbulb"></i> 医生建议</h6>
+        <p>{{ report.suggestions }}</p>
+        {% endif %}
+    </div>
+    <div class="card-footer">
+        <a href="{{ url_for('report.list') }}" class="btn btn-secondary">返回列表</a>
+        {% if current_user.is_admin() or current_user.is_doctor() %}
+        <a href="{{ url_for('report.edit', report_id=report.id) }}" class="btn btn-primary float-end">编辑报告</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

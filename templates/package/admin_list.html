@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}套餐管理 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-box-seam"></i> 套餐管理</h4>
+    <a href="{{ url_for('package.add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增套餐
+    </a>
+</div>
+
+{% if packages %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>套餐名称</th>
+                    <th>分类</th>
+                    <th>价格</th>
+                    <th>适用人群</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for pkg in packages %}
+                <tr>
+                    <td>{{ pkg.id }}</td>
+                    <td>{{ pkg.name }}</td>
+                    <td><span class="badge bg-primary">{{ pkg.category }}</span></td>
+                    <td>
+                        ¥{{ pkg.price }}
+                        {% if pkg.original_price and pkg.original_price > pkg.price %}
+                        <small class="text-muted text-decoration-line-through">¥{{ pkg.original_price }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if pkg.suitable_gender == 'male' %}男
+                        {% elif pkg.suitable_gender == 'female' %}女
+                        {% else %}通用{% endif %}
+                        | {{ pkg.min_age }}-{{ pkg.max_age }}岁
+                    </td>
+                    <td>
+                        {% if pkg.is_active %}
+                        <span class="status-badge status-confirmed">启用</span>
+                        {% else %}
+                        <span class="status-badge status-cancelled">停用</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ pkg.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <a href="{{ url_for('package.edit', package_id=pkg.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                        {% if pkg.is_active %}
+                        <a href="{{ url_for('package.delete', package_id=pkg.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要停用该套餐吗？')">停用</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-box-seam" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无体检套餐</p>
+        <a href="{{ url_for('package.add') }}" class="btn btn-primary mt-2">立即添加</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}搜索结果 - 医院体检预约系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('checkin.index') }}">报到登记</a></li>
+            <li class="breadcrumb-item active">搜索结果</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-check-circle"></i> 找到预约记录
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="bi bi-info-circle"></i> 请核对以下信息</h6>
+                    <p class="mb-0">确认无误后点击报到按钮完成报到登记</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">预约信息</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 35%;">预约号：</td>
+                                <td><strong class="text-primary">{{ appointment.appointment_no }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td>套餐名称：</td>
+                                <td>{{ appointment.schedule.package.name }}</td>
+                            </tr>
+                            <tr>
+                                <td>预约日期：</td>
+                                <td>{{ appointment.schedule.date }}</td>
+                            </tr>
+                            <tr>
+                                <td>预约时段：</td>
+                                <td>{{ appointment.schedule.time_slot }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">患者信息</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 35%;">姓名：</td>
+                                <td>{{ appointment.patient_name }}</td>
+                            </tr>
+                            <tr>
+                                <td>手机号：</td>
+                                <td>{{ appointment.patient_phone }}</td>
+                            </tr>
+                            <tr>
+                                <td>性别：</td>
+                                <td>{{ appointment.patient_gender or '未填写' }}</td>
+                            </tr>
+                            <tr>
+                                <td>身份证号：</td>
+                                <td>{{ appointment.patient_id_card or '未填写' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('checkin.index') }}" class="btn btn-secondary me-md-2">返回</a>
+                    <form method="POST" action="{{ url_for('checkin.do_checkin', appointment_id=appointment.id) }}">
+                        <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('确认报到吗？')">
+                            <i class="bi bi-check-lg"></i> 确认报到
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
